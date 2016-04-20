@@ -29,12 +29,26 @@ Authorization: Bearer abcd.efgh.ijkl
 ### HTTP
   * URI: `/auth/login`
   * Method: `POST`
-  * Body:
+  * Body example:
 ```
 {
   "username": "sysu_foo",
   "password": "ece253318a31c172362e9247ed8b95a7"
 }
 ```
+  * Body description:
+    + `username`: 用户名
+    + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
+  * Response example:
+
+```
+{
+  "jwt": "abcd.efgh.ijkl",
+  "jwt_refresh": "b1d16f1ba16f1d65a18749db616f51ad"
+}
+```
+  * Response description:
+    + `jwt`: jwt令牌
+    + 'jwt_refresh`: 用于jwt过期的时候获取新的jwt而不需要用户重新登录
 
 # URI索引
