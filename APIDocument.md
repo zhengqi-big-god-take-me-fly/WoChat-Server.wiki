@@ -46,7 +46,7 @@ Authorization: Bearer abcd.efgh.ijkl
 ## 登录
 ### 说明
   * 流程
-    + 客户端调用接口`xxx`，发送用户名和密码，获得JWT鉴权令牌和JWT刷新令牌。
+    + 客户端调用接口，发送用户名和密码，获得JWT鉴权令牌和JWT刷新令牌。
     + 客户端将`JWT`和`JWT_refresh`存储在本地。
     + 在需要获取受保护的资源的时候，在HTTP的请求头加入`JWT`。
 
