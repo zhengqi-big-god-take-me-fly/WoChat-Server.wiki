@@ -24,24 +24,26 @@ Authorization: Bearer abcd.efgh.ijkl
   * URI: `/users`
   * Method: `POST`
   * Body example:
-```
-{
-  "username": "sysu_foo",
-  "password": "ece253318a31c172362e9247ed8b95a7",
-  "email": "sysu_foo@example.com"
-}
-```
+
+    ```
+    {
+      "username": "sysu_foo",
+      "password": "ece253318a31c172362e9247ed8b95a7"
+    }
+    ```
+
   * Body description:
     + `username`: 用户名
     + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
     + `email`: 邮箱，防止恶意注册（暂不实现）
   * Response example:
-```
-{
-  "status_code": 0
-  "error_msg": ""
-}
-```
+
+    ```
+    {
+      "status_code": 0
+      "error_msg": ""
+    }
+    ```
 
 ## 登录
 ### 说明
@@ -71,7 +73,7 @@ Authorization: Bearer abcd.efgh.ijkl
     {
       "jwt": "abcd.efgh.ijkl",
       "jwt_refresh": "b1d16f1ba16f1d65a18749db616f51ad",
-      "user_id": "a1561b1e1f1c1d6b"
+      "user_id": "a1561b1e1f1dc65111a6befd"
     }
     ```
 
@@ -80,12 +82,13 @@ Authorization: Bearer abcd.efgh.ijkl
     + `jwt_refresh`: 用于jwt过期的时候获取新的jwt而不需要用户重新登录
     + `user_id`: 用户id，16位十六进制数字符串
 
+#用户信息
 ## 获取用户信息
 ### 说明
 
 ### HTTP
   * URI: `/users/:user_id`
-  * Method: `POST`
+  * Method: `GET`
   * Query:
 
     | Param | R/O | Example | Desription |
@@ -96,10 +99,9 @@ Authorization: Bearer abcd.efgh.ijkl
 
     ```
     {
-      "user_id": "a1561b1e1f1c1d6b",
+      "user_id": "a1561b1e1f1dc65111a6befd",
       "username": "sysu_foo",
       "nickname": "SYSU Foo",
-      "email": "sysu_foo@example.com",
       "phone": "+86 13800138000",
       "contacts": [
         {
@@ -119,8 +121,112 @@ Authorization: Bearer abcd.efgh.ijkl
     + `phone`: 用户手机
     + `contacts`: 该用户的联系人列表，是一个数组，数组的元素各字段意义与以上字段相同
 
+## 获取联系人信息
+### 说明
+
+### HTTP
+  * URI: `/users/:user_id/contacts`
+  * Method: `GET`
+  * Query:
+
+    | Param | R/O | Example | Desription |
+    |---|---|---|---|
+
+  * Response example:
+
+    ```
+    {
+      "contacts": [
+        {
+          "user_id": "a1561b1e1f1dc65111a6befd",
+          "username": "sysu_boy",
+          "nickname": "SYSU Boy"
+        },
+        {
+          "user_id": "a1561b1e1f1dc65111a6bef2",
+          "username": "sysu_boy2",
+          "nickname": "SYSU Boy 2"
+        }
+      ]
+    }
+    ```
+
+  * Response description:
+    + `user_id`: 用户id
+    + `username`: 用户名
+    + `nickname`: 用户昵称
+
+## 更新联系人信息
+### 说明
+这里更新的是对联系人的昵称、是否屏蔽等信息。
+
+### HTTP
+  * URI: `/users/:user_id/contacts/:contact_id`
+  * Method: `PUT`
+  * Body example:
+
+    ```
+    {
+      "remark": "Smart bro",
+      "block_level": 0
+    }
+    ```
+  * Body description:
+    + `remark`: 备注姓名
+    + `block_level`: 屏蔽级别，0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系
+  * Response example:
+
+    ```
+    {
+      "status_code": 0
+      "error_msg": ""
+    }
+    ```
+
+# 消息
+## 发送消息
+### 说明
+
+### HTTP
+  * URI: `/messages`
+  * Method: `POST`
+  * Body example:
+
+    ```
+    {
+      sender_id: "a1561b1e1f1dc65111a6befd",
+      receiver_id: "a1561b1e1f1dc65111a6befd",
+      content: {
+        type: 0,
+        plain: "Hello guy!!"
+      }
+    }
+    ```
+
+  * Body description:
+    + `sender_id`: 发送者ID
+    + `receiver_id`: 接受者ID
+    + `content`:
+      - `type`: 消息类型，0为文本消息，详见[Models.md](../Models.md#message)
+      - `plain`: 消息内容的纯文本格式
+  * Response example:
+
+    ```
+    {
+      "status_code": 0
+      "error_msg": ""
+    }
+    ```
+
 # URI索引
   * `/auth`
   * `/users`
-    + [`GET`: 获取用户信息](#获取用户信息)
     + [`POST`: 注册](#注册)
+    + `/:user_id`
+      - [`GET`: 获取用户信息](#获取用户信息)
+    + `/:user_id/contacts`
+      - [`GET`: 获取联系人信息](#获取联系人信息)
+      - `/:contact_id`
+        * [`PUT`: 更新联系人信息](#更新联系人信息)
+  * `/messages`
+    + [`POST`: 发送消息](#发送消息)
