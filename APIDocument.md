@@ -10,9 +10,22 @@
 # 概述
 服务器的HTTP接口使用REST架构，使用JWT作为鉴权令牌。
 每个请求的请求体用JSON格式，URL中用键值对。
+请求的执行情况用http1.1的statuscode决定，常用code如下：
+```
+200: 正常
+400: 参数错误
+401: 认证失败
+404: 找不到对应资源
+409: 冲突，如重复注册
+500: 服务器错误
+```
+POST请求需要在header中包涵如下头部：
+```
+Content-Type: application/json
+```
 对于受保护的资源，需要在请求头加入如下的头部：
 ```
-Authorization: Bearer abcd.efgh.ijkl
+Authorization: abcd.efgh.ijkl
 ```
 其中`abcd.efgh.ijkl`是JWT令牌。
 
@@ -36,21 +49,17 @@ Authorization: Bearer abcd.efgh.ijkl
     + `username`: 用户名
     + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
     + `email`: 邮箱，防止恶意注册（暂不实现）
-  * Response example:
-
-    ```
-    {
-      "status_code": 0
-      "error_msg": ""
-    }
-    ```
+  * Response:
+    `200`: 注册成功  
+    `400`: 未提供用户名或密码或不符合规范  
+    `409`: 用户名已被他人注册
 
 ## 登录
 ### 说明
   * 流程
-    + 客户端调用接口，发送用户名和密码，获得JWT鉴权令牌和JWT刷新令牌。
-    + 客户端将`JWT`和`JWT_refresh`存储在本地。
-    + 在需要获取受保护的资源的时候，在HTTP的请求头加入`JWT`。
+    + 客户端调用接口，发送用户名和密码，获得JWT鉴权令牌。
+    + 客户端将`JWT`存储在本地。
+    + 在需要获取受保护的资源的时候，将`Authorization: $JWT`加入HTTP的请求头中。
 
 ### HTTP
   * URI: `/auth/login`
@@ -71,16 +80,14 @@ Authorization: Bearer abcd.efgh.ijkl
 
     ```
     {
-      "jwt": "abcd.efgh.ijkl",
-      "jwt_refresh": "b1d16f1ba16f1d65a18749db616f51ad",
-      "user_id": "a1561b1e1f1dc65111a6befd"
+      "jwt": "abcd.efgh.ijkl"
     }
     ```
 
   * Response description:
-    + `jwt`: jwt令牌
-    + `jwt_refresh`: 用于jwt过期的时候获取新的jwt而不需要用户重新登录
-    + `user_id`: 用户id，16位十六进制数字符串
+    + `jwt`: jwt令牌  
+    注：jwt令牌中包涵用户的user_id，可以在没有获得密钥的情况下使用jwt解析库解析
+
 
 #用户信息
 ## 获取用户信息
@@ -99,26 +106,33 @@ Authorization: Bearer abcd.efgh.ijkl
 
     ```
     {
-      "user_id": "a1561b1e1f1dc65111a6befd",
+      "_id": "a1561b1e1f1dc65111a6befd",
       "username": "sysu_foo",
       "nickname": "SYSU Foo",
-      "phone": "+86 13800138000",
+      "avatar": "http://foo.bar/foo.png",
+      "gender": 0,
+      "region": 0,
       "contacts": [
         {
-          "username": "sysu_boy",
-          "nickname": "SYSU Boy",
-          "phone": "+86 18300183000"
+          "user_id": "a1561b1e1f1dc65111a6beee",
+          "username": "sysu_bar",
+          "nickname": "SYSU Bar",
+          "avatar": "http://foo.bar/bar.png",
+          "remark": "bar",
+          "block_level": 0
         }
       ]
     }
     ```
 
   * Response description:
-    + `user_id`: 用户id
+    + `_id`: 用户id
     + `username`: 用户名
-    + `nickname`: 用户昵称
-    + `email`: 用户邮箱
-    + `phone`: 用户手机
+    + `nickname`: 用户昵称(不一定包涵)
+    + `avatar`: 头像url地址(不一定包涵)
+    + `gender`: 性别(不一定包涵)
+    + `region`: 地区(不一定包涵)
+    + `email`: 用户邮箱(不一定包涵)
     + `contacts`: 该用户的联系人列表，是一个数组，数组的元素各字段意义与以上字段相同
 
 ## 获取联系人信息
@@ -139,13 +153,14 @@ Authorization: Bearer abcd.efgh.ijkl
       "contacts": [
         {
           "user_id": "a1561b1e1f1dc65111a6befd",
-          "username": "sysu_boy",
-          "nickname": "SYSU Boy"
+          "username": "sysu_bar",
+          "nickname": "SYSU Bar",
+          "avatar": "http://foo.bar/bar.png",
+          "remark": "bar",
+          "block_level": 0
         },
         {
-          "user_id": "a1561b1e1f1dc65111a6bef2",
-          "username": "sysu_boy2",
-          "nickname": "SYSU Boy 2"
+          ...
         }
       ]
     }
@@ -155,6 +170,9 @@ Authorization: Bearer abcd.efgh.ijkl
     + `user_id`: 用户id
     + `username`: 用户名
     + `nickname`: 用户昵称
+    + `avatar`: 用户头像url(可能不包涵)
+    + `remark`: 用户备注名称(可能不包涵)
+    + `block_level`: 屏蔽等级(0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系)
 
 ## 更新联系人信息
 ### 说明
@@ -174,14 +192,8 @@ Authorization: Bearer abcd.efgh.ijkl
   * Body description:
     + `remark`: 备注姓名
     + `block_level`: 屏蔽级别，0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系
-  * Response example:
-
-    ```
-    {
-      "status_code": 0
-      "error_msg": ""
-    }
-    ```
+  * Response:
+    无信息，由status code决定操作状态。
 
 # 消息
 ## 发送消息
