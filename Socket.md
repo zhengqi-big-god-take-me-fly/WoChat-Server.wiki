@@ -101,9 +101,7 @@
 {
   "type": "msgrcpt",
   "data": [
-    {
-      "_id": "c65111a6befda1561b1e1f1d"
-    }
+    "c65111a6befda1561b1e1f1d"
   ]
 }
 ```
