@@ -191,7 +191,7 @@ Authorization: abcd.efgh.ijkl
         "block_level": 0
       }
     ],
-    "group_chats": [
+    "chat_groups": [
       {
         "_id": "a1561b1e1f1dc65111a6bfff",
         "groupname": "foobar together",
@@ -226,7 +226,7 @@ Authorization: abcd.efgh.ijkl
 
   如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
 
-  contacts，group_chats和activities都会将信息填入后发送。
+  contacts，chat_groups和activities都会将信息填入后发送。
 
 ## 修改用户信息
 
@@ -305,7 +305,7 @@ Authorization: abcd.efgh.ijkl
         "block_level": 0
       }
     ],
-    "group_chats": [
+    "chat_groups": [
       {
         "_id": "a1561b1e1f1dc65111a6bfff",
         "groupname": "foobar together",
@@ -334,7 +334,7 @@ Authorization: abcd.efgh.ijkl
 
   如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
 
-  contacts和group_chats都会将信息填入后发送
+  contacts和chat_groups都会将信息填入后发送
 
 ## 修改联系人信息
 ### 说明
@@ -718,7 +718,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-- URI: `/group_chat/:group_id/members`
+- URI: `/chat_group/:group_id/members`
 
 - Method: `POST`
 
@@ -754,7 +754,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-- URI: `/group_chat/:group_id/members/:member_name`
+- URI: `/chat_group/:group_id/members/:member_name`
 
 - Method: `PUT`
 
@@ -781,7 +781,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-- URI: `/group_chat/:group_id/members/:member_name`
+- URI: `/chat_group/:group_id/members/:member_name`
 - Method: `DELETE`
 - Response statuscode
   - 200 删除成功
@@ -796,7 +796,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-- URI: `/group_chat/:group_id/message`
+- URI: `/chat_group/:group_id/message`
 
 - Method: `POST`
 
