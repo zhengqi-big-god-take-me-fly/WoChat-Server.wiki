@@ -1,11 +1,45 @@
 本文档详细说明了所有API接口的调用。
 
 # 目录
-  * [概述](#概述)
-  * [认证](#认证)
-    + [注册](#注册)
-    + [登录](#登录)
-  * [URI索引](#URI索引)
+* `/auth`
+  + [`POST`: 登陆](#登陆)
+* `/users`
+  + [`POST`: 注册](#注册)
+  + `/:username`
+    - [`GET`: 获取用户信息](#获取用户信息)
+    - [`PUT`: 修改用户信息](#修改用户信息)
+    - `/contacts`
+      - [`GET`: 获取联系人信息](#获取联系人信息)
+      - `/:contact_name`
+        * [`PUT`: 修改联系人信息](#修改联系人信息)
+    - `/activities`
+      - [`GET`: 获取叉圈动态](#获取叉圈动态)
+    - `/invitaion`
+      - [`POST`: 发送邀请](#发送邀请)
+      - [`PUT`: 接受邀请](#接受邀请)
+    - `/messages`
+      - [`POST`: 发送消息给用户](#发送消息给用户)
+* `/chat_group`
+  + [`POST`: 新建群组](#新建群组)
+  + [`PUT`: 修改群组信息](#修改群组信息)
+  + `/group_id`
+    + [`GET`: 获取群组信息](#获取群组信息)
+    + `/members`
+      + [`GET`: ](#)
+      + [`POST`: ](#)
+      + `/:member_name`
+        + [`PUT`: ](#)
+        + [`DELETE`: ](#)
+    + `/messages`
+      + [`POST`: ](#)
+* `/activity`
+  * [`GET`: ](#)
+  * [`POST`: ](#)
+  * `/:activity_id`
+    * [`GET`: ](#)
+    * [`DELETE`: ](#)
+
+
 
 # 概述
 服务器的HTTP接口使用REST架构，使用JWT作为鉴权令牌。
@@ -29,216 +63,468 @@ Authorization: abcd.efgh.ijkl
 ```
 其中`abcd.efgh.ijkl`是JWT令牌。
 
-# 认证
 ## 注册
 ### 说明
 
 ### HTTP
-  * URI: `/users`
-  * Method: `POST`
-  * Body example:
+* URI: `/users`
 
-    ```
-    {
-      "username": "sysu_foo",
-      "password": "ece253318a31c172362e9247ed8b95a7"
-    }
-    ```
+* Method: `POST`
 
-  * Body description:
-    + `username`: 用户名
-    + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
-    + `email`: 邮箱，防止恶意注册（暂不实现）
-  * Response:
-    `200`: 注册成功  
-    `400`: 未提供用户名或密码或不符合规范  
-    `409`: 用户名已被他人注册
+* Body example:
+
+  ```json
+  {
+    "username": "sysu_foo",
+    "password": "ece253318a31c172362e9247ed8b95a7"
+  }
+  ```
+
+* Body description:
+
+  密码需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
+
+* Response statuscode
+
+  * 201 注册成功
+  * 400 参数错误，用户名或密码未提供或不符合规范
+  * 409 用户名已存在
+
 
 ## 登录
 ### 说明
-  * 流程
-    + 客户端调用接口，发送用户名和密码，获得JWT鉴权令牌。
-    + 客户端将`JWT`存储在本地。
-    + 在需要获取受保护的资源的时候，将`Authorization: $JWT`加入HTTP的请求头中。
+* 流程
+  + 客户端调用接口，发送用户名和密码，获得JWT鉴权令牌。
+  + 客户端将`JWT`存储在本地。
+  + 在需要获取受保护的资源的时候，将`Authorization: $JWT`加入HTTP的请求头中。
 
 ### HTTP
-  * URI: `/auth/login`
-  * Method: `POST`
-  * Body example:
+* URI: `/auth/login`
 
-    ```
-    {
-      "username": "sysu_foo",
-      "password": "ece253318a31c172362e9247ed8b95a7"
-    }
-    ```
+* Method: `POST`
 
-  * Body description:
-    + `username`: 用户名
-    + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
-  * Response example:
+* Body example:
 
-    ```
-    {
-      "jwt": "abcd.efgh.ijkl"
-    }
-    ```
+  ```json
+  {
+    "username": "sysu_foo",
+    "password": "ece253318a31c172362e9247ed8b95a7"
+  }
+  ```
 
-  * Response description:
-    + `jwt`: jwt令牌  
-    注：jwt令牌中包涵用户的user_id，可以在没有获得密钥的情况下使用jwt解析库解析
+* Body description:
+  + `username`: 用户名
+  + `password`: 密码，需将明文通过MD5加密，同时数据库中保存的也是`MD5(original_password)`
+
+* Response statuscode
+
+  * 200 登陆成功
+  * 401 登陆失败
 
 
-#用户信息
+
+* Response example:
+
+  ```json
+  {
+    "jwt": "abcd.efgh.ijkl"
+  }
+  ```
+
+* Response description:
+  + `jwt`: jwt令牌
+
+    注：jwt令牌中包涵用户的`_id`和`username`，可以在没有获得密钥的情况下使用jwt解析库解析
+
+
 ## 获取用户信息
 ### 说明
 
+获取用户的基本信息。本用户可以选择携带联系人信息；全部用户可以选择携带叉圈信息。
+
 ### HTTP
-  * URI: `/users/:user_id`
-  * Method: `GET`
-  * Query:
+* URI: `/users/:username`
 
-    | Param | R/O | Example | Desription |
-    |---|---|---|---|
-    | with_contacts | O | 1 | 是否包含用户的联系人（好友）信息，1表示包含，默认为0 |
+* Method: `GET`
 
-  * Response example:
+* Query:
 
-    ```
-    {
-      "_id": "a1561b1e1f1dc65111a6befd",
-      "username": "sysu_foo",
-      "nickname": "SYSU Foo",
-      "avatar": "http://foo.bar/foo.png",
-      "gender": 0,
-      "region": 0,
-      "contacts": [
-        {
-          "user_id": "a1561b1e1f1dc65111a6beee",
-          "username": "sysu_bar",
-          "nickname": "SYSU Bar",
-          "avatar": "http://foo.bar/bar.png",
-          "remark": "bar",
-          "block_level": 0
-        }
-      ]
-    }
-    ```
+  | Param            | R/O      | Example | Desription                         |
+  | ---------------- | -------- | ------- | ---------------------------------- |
+  | with_contacts    | Optional | 1       | 是否包含用户的联系人信息，1表示包含，默认为0。请求非本用户不可选。 |
+  | with_chat_groups | Optional | 1       | 是否包含用户的群聊信息，1表示包含，默认为0。请求非本用户不可选。  |
+  | with_activities  | Optional | 5       | 携带最近n个叉圈动态，数值代表携带数量，默认为0。          |
 
-  * Response description:
-    + `_id`: 用户id
-    + `username`: 用户名
-    + `nickname`: 用户昵称(不一定包涵)
-    + `avatar`: 头像url地址(不一定包涵)
-    + `gender`: 性别(不一定包涵)
-    + `region`: 地区(不一定包涵)
-    + `email`: 用户邮箱(不一定包涵)
-    + `contacts`: 该用户的联系人列表，是一个数组，数组的元素各字段意义与以上字段相同
+* Response statuscode
+
+  * 200 获取成功
+  * 401 没有提供token或者token无效
+  * 404 没有此用户
+
+
+* Response example:
+
+  ```json
+  {
+    "_id": "a1561b1e1f1dc65111a6befd",
+    "username": "sysu_foo",
+    "nickname": "SYSU Foo",
+    "avatar": "http://foo.bar/foo.png",
+    "gender": 0,
+    "region": 0,
+    "contacts": [
+      {
+        "_id": "a1561b1e1f1dc65111a6beee",
+        "username": "sysu_bar",
+        "nickname": "SYSU Bar",
+        "avatar": "http://foo.bar/bar.png",
+        "remark": "bar",
+        "block_level": 0
+      }
+    ],
+    "group_chats": [
+      {
+        "_id": "a1561b1e1f1dc65111a6bfff",
+        "groupname": "foobar together",
+        "members": [
+          {
+            "_id": "a1561b1e1f1dc65111a6befd",
+            "username": "sysu_foo",
+            "nickname": "SYSU Foo",
+            "group_nick": "foo",
+            "avatar": "http://foo.bar/foo.png"
+          }, {
+            "_id": "a1561b1e1f1dc65111a6beee",
+            "username": "sysu_bar",
+            "nickname": "SYSU Bar",
+            "group_nick": "bar",
+            "avatar": "http://foo.bar/bar.png"
+          }
+        ],
+        "block_level": 0
+      }
+    ],
+    "activities": [
+      {
+        "_id": "a1561b1e1f1dc65111a6b000",
+        // see activity data model
+      }
+    ]
+  }
+  ```
+
+* Response description:
+
+  如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
+
+  contacts，group_chats和activities都会将信息填入后发送。
+
+## 修改用户信息
+
+### 说明
+
+修改用户的基本信息，只有本用户可以调用。
+
+### HTTP
+
++ URI: `/users/:username`
+
++ Method: `PUT`
+
++ Body example
+
+  ```json
+  {
+    "nickname": "the nickname you want to change to",
+    "password": "new password",
+    "old_password": "old password",
+    "avatar": "http://new.avatar.com/avatar.png",
+    "gender": 0,
+    "region": 0
+  }
+  ```
+
+
++ Body description
+
+  只能修改上面example中出现的数据项。
+
+  如果要修改密码必须提供`old_password`项。
+
++ Response statuscode
+
+  + 200 修改成功
+  + 400 数据不符合规范，没有提供旧密码或者旧密码错误
+  + 401 没有提供token或者token无效
+  + 404 没有此用户
 
 ## 获取联系人信息
 ### 说明
 
-### HTTP
-  * URI: `/users/:user_id/contacts`
-  * Method: `GET`
-  * Query:
-
-    | Param | R/O | Example | Desription |
-    |---|---|---|---|
-
-  * Response example:
-
-    ```
-    {
-      "contacts": [
-        {
-          "user_id": "a1561b1e1f1dc65111a6befd",
-          "username": "sysu_bar",
-          "nickname": "SYSU Bar",
-          "avatar": "http://foo.bar/bar.png",
-          "remark": "bar",
-          "block_level": 0
-        },
-        {
-          ...
-        }
-      ]
-    }
-    ```
-
-  * Response description:
-    + `user_id`: 用户id
-    + `username`: 用户名
-    + `nickname`: 用户昵称
-    + `avatar`: 用户头像url(可能不包涵)
-    + `remark`: 用户备注名称(可能不包涵)
-    + `block_level`: 屏蔽等级(0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系)
-
-## 更新联系人信息
-### 说明
-这里更新的是对联系人的昵称、是否屏蔽等信息。
+获取联系人列表，只有本用户可以调用。
 
 ### HTTP
-  * URI: `/users/:user_id/contacts/:contact_id`
-  * Method: `PUT`
-  * Body example:
+* URI: `/users/:username/contacts`
 
-    ```
-    {
-      "remark": "Smart bro",
-      "block_level": 0
-    }
-    ```
-  * Body description:
-    + `remark`: 备注姓名
-    + `block_level`: 屏蔽级别，0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系
-  * Response:
-    无信息，由status code决定操作状态。
+* Method: `GET`
 
-# 消息
-## 发送消息
-### 说明
+* Query:
 
-### HTTP
-  * URI: `/messages`
-  * Method: `POST`
-  * Body example:
+  | Param            | R/O      | Example | Description               |
+  | ---------------- | -------- | ------- | ------------------------- |
+  | with_contacts    | Optional | 1       | 是否携带联系人，1代表携带，0代表不携带。默认为1 |
+  | with_chat_groups | Optional | 1       | 是否携带群聊，1代表携带，0代表不携带。默认为1  |
 
-    ```
-    {
-      sender_id: "a1561b1e1f1dc65111a6befd",
-      receiver_id: "a1561b1e1f1dc65111a6befd",
-      content: {
-        type: 0,
-        plain: "Hello guy!!"
+* Response statuscode
+
+  * 200 获取成功
+  * 401 没有提供token或者token无效
+  * 404 没有此用户
+
+
+* Response example
+
+  ```json
+  {
+    "contacts": [
+      {
+        "_id": "a1561b1e1f1dc65111a6beee",
+        "username": "sysu_bar",
+        "nickname": "SYSU Bar",
+        "avatar": "http://foo.bar/bar.png",
+        "remark": "bar",
+        "block_level": 0
       }
-    }
-    ```
+    ],
+    "group_chats": [
+      {
+        "_id": "a1561b1e1f1dc65111a6bfff",
+        "groupname": "foobar together",
+        "members": [
+          {
+            "_id": "a1561b1e1f1dc65111a6befd",
+            "username": "sysu_foo",
+            "nickname": "SYSU Foo",
+            "group_nick": "foo",
+            "avatar": "http://foo.bar/foo.png"
+          }, {
+            "_id": "a1561b1e1f1dc65111a6beee",
+            "username": "sysu_bar",
+            "nickname": "bar",
+            "group_nick": "bar",
+            "avatar": "http://foo.bar/bar.png"
+          }
+        ],
+        "block_level": 0
+      }
+    ]
+  }
+  ```
 
-  * Body description:
-    + `sender_id`: 发送者ID
-    + `receiver_id`: 接受者ID
-    + `content`:
-      - `type`: 消息类型，0为文本消息，详见[Models.md](../Models.md#message)
-      - `plain`: 消息内容的纯文本格式
-  * Response example:
+* Response description:
 
-    ```
-    {
-      "status_code": 0
-      "error_msg": ""
-    }
-    ```
+  如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
 
-# URI索引
-  * `/auth`
-  * `/users`
-    + [`POST`: 注册](#注册)
-    + `/:user_id`
-      - [`GET`: 获取用户信息](#获取用户信息)
-    + `/:user_id/contacts`
-      - [`GET`: 获取联系人信息](#获取联系人信息)
-      - `/:contact_id`
-        * [`PUT`: 更新联系人信息](#更新联系人信息)
-  * `/messages`
-    + [`POST`: 发送消息](#发送消息)
+  contacts和group_chats都会将信息填入后发送
+
+## 修改联系人信息
+### 说明
+这里修改的是对联系人的备注、是否屏蔽等信息。
+
+### HTTP
+* URI: `/users/:username/contacts/:contact_name`
+
+* Method: `PUT`
+
+* Body example:
+
+  ```json
+  {
+    "remark": "Smart bro",
+    "block_level": 0
+  }
+  ```
+
+* Body description:
+  + `remark`: 备注姓名
+  + `block_level`: 屏蔽级别，0为正常，1为接受消息但不提醒，2为不接受消息，3为非好友关系
+
+* Response statuscode
+
+  * 200 更新成功
+  * 400 提供参数不符合规范
+  * 401 未提供token或token无效
+  * 404 没有此用户或没有此联系人
+
+
+## 获取叉圈动态
+### 说明
+
+用于获取指定用户的叉圈动态
+
+### HTTP
+
++ URI: `/users/:username/activities`
+
++ Method: `GET`
+
++ Query:
+
+  | Param       | R/O      | Example | Description       |
+  | ----------- | -------- | ------- | ----------------- |
+  | start_index | Optional | 5       | 获取的开始下标，从0开始。默认为0 |
+  | count       | Optional | 5       | 获取的数量。默认为10       |
+
++ Response statuscode
+
+  + 200 获取成功
+  + 204 获取成功，但内容为空
+  + 401 没有提供token或token失效
+  + 404 没有此用户
+
++ Response example
+
+  ```json
+  [{
+    "_id": "a1561b1e1f1dc65111a6b000",
+    "owner_id": "a1561b1e1f1dc65111a6befd",
+    "type": 0,
+    "content": {
+      "text": "teacher Chang has ran away with his sister in law",
+      "images": [
+        "http://perqin.com/me.png"
+      ]
+    },
+    "time": 1462890705632,
+    "likes": [
+      {
+        "_id": "a1561b1e1f1dc65111a6b000",
+        "username": "sysu_foo",
+        "nickname": "SYSU Foo",
+        "avatar": "http://foo.bar/foo.png",
+        "time": 1462890707837
+      }
+    ],
+    "comments": [
+      {
+        "_id": "a1561b1e1f1dc65111a6b000",
+        "username": "sysu_foo",
+        "nickname": "SYSU Foo",
+        "time": 1462890707837,
+        "text": "pay back my money!!"
+      }
+    ]
+  }]
+  ```
+
++ Response description
+
+  type暂时不管
+
+  likes会携带用户名和头像，comments则不会有头像。
+
+## 发送邀请
+
+### 说明
+
+向指定用户发送好友邀请。
+
+发送后系统会向邀请用户发送申请消息。
+
+申请消息是一种特殊的message，通过socket推送，发件人为系统用户。
+
+被邀请人会收到一个jwt token，包含邀请人，邀请时间，邀请信息等。
+
+若对方接受邀请，则将该token发至特定API，视为接受邀请。
+
+### HTTP
+
++ URI: `/users/:contact_name/invitation`（contact_name是被邀请人的用户名）
+
++ Method: `POST`
+
++ Body example
+
+  ```json
+  {
+    "message": "hello, R U OK?"
+  }
+  ```
+
+  + `message`验证信息
+
++ Response statuscode
+
+  + 201 发送成功
+  + 401 没有提供token或token无效
+  + 404 没有此用户
+  + 409 该用户已成为好友
+
+## 接受邀请
+
+### 说明
+
+若用户接受好友邀请，则将系统发送邀请token发送至此端口，系统会将双方添加到各自的联系人列表。
+
+### HTTP
+
++ URI: `/user/:username/invitation`（username是本用户的用户名）
+
++ Method: `PUT`
+
++ Body example:
+
+  ```json
+  {
+    "accept": "123.456.789"
+  }
+  ```
+
+  + `accept`接受的邀请token
+
++ Response status
+
+  + 200 接受邀请成功
+  + 400 邀请过期或无效
+  + 401 没有提供token或token无效
+  + 404 没有此用户
+  + 409 重复接受邀请
+
+## 发送消息给用户
+### 说明
+
+发送消息给指定用户。
+
+发送后服务器会通过socket推送消息。
+
+### HTTP
+* URI: `/users/:contact_name/messages`
+
+* Method: `POST`
+
+* Body example:
+
+  ```json
+  {
+    "receiver_id": "a1561b1e1f1dc65111a6befd",
+    "togroup": false
+    "type": 0,
+    "plain": "R U OK??"
+  }
+  ```
+
+* Response statuscode
+
+  * 201 发送成功
+  * 400 参数错误
+  * 401 没有提供token或token无效，或该用户非好友
+  * 404 没有此用户
+
+
+# 群组
+
+## 获取群组信息
+
+### 说明
+
+获取群组的信息。
