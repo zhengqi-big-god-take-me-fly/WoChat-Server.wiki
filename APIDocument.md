@@ -507,7 +507,7 @@ Authorization: abcd.efgh.ijkl
   ```json
   {
     "receiver_id": "a1561b1e1f1dc65111a6befd",
-    "togroup": false
+    "togroup": false,
     "type": 0,
     "plain": "R U OK??"
   }
