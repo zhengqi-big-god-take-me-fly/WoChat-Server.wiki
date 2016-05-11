@@ -15,6 +15,11 @@
       - `/:contact_name`
         * [`PUT`: 修改联系人信息](#修改联系人信息)
         * [`DELETE`: 删除联系人](#删除联系人)
+    - `/chat_groups`
+      - [`GET`: 获取群聊信息](#获取群聊信息)
+      - `/:group_id`
+        - [`PUT`: 修改群聊信息](#修改群聊信息)
+        - [`DELETE`: 退出群聊](#退出群聊)
     - ~~`/activities`~~
       - [`GET`: ~~获取用户叉圈动态~~](#获取用户叉圈动态)
     - `/invitaion`
@@ -32,7 +37,7 @@
       + [`POST`: 添加群组成员](#添加群组成员)
       + `/:member_name`
         + [`PUT`: 修改群组成员信息](#修改群组成员信息)
-        + [`DELETE`: 删除群组成员](#删除群组成员)
+        + [`DELETE`: 退出群聊](#退出群聊)
     + `/messages`
       + [`POST`: 发送消息给群组](#发送消息给群组)
 * ~~`/activity`~~
@@ -149,25 +154,16 @@ Authorization: abcd.efgh.ijkl
 ## 获取用户信息
 ### 说明
 
-获取用户的基本信息。本用户可以选择携带联系人信息；全部用户可以选择携带叉圈信息。
+获取用户的基本信息。不需要token。
 
 ### HTTP
 * URI: `/users/:username`
 
 * Method: `GET`
 
-* Query:
-
-  | Param            | R/O      | Example | Desription                         |
-  | ---------------- | -------- | ------- | ---------------------------------- |
-  | with_contacts    | Optional | 1       | 是否包含用户的联系人信息，1表示包含，默认为0。请求非本用户不可选。 |
-  | with_chat_groups | Optional | 1       | 是否包含用户的群聊信息，1表示包含，默认为0。请求非本用户不可选。  |
-  | with_activities  | Optional | 5       | 携带最近n个叉圈动态，数值代表携带数量，默认为0。          |
-
 * Response statuscode
 
   * 200 获取成功
-  * 401 没有提供token或者token无效
   * 404 没有此用户
 
 
@@ -180,53 +176,10 @@ Authorization: abcd.efgh.ijkl
     "nickname": "SYSU Foo",
     "avatar": "http://foo.bar/foo.png",
     "gender": 0,
-    "region": 0,
-    "contacts": [
-      {
-        "_id": "a1561b1e1f1dc65111a6beee",
-        "username": "sysu_bar",
-        "nickname": "SYSU Bar",
-        "avatar": "http://foo.bar/bar.png",
-        "remark": "bar",
-        "block_level": 0
-      }
-    ],
-    "chat_groups": [
-      {
-        "_id": "a1561b1e1f1dc65111a6bfff",
-        "groupname": "foobar together",
-        "members": [
-          {
-            "_id": "a1561b1e1f1dc65111a6befd",
-            "username": "sysu_foo",
-            "nickname": "SYSU Foo",
-            "group_nick": "foo",
-            "avatar": "http://foo.bar/foo.png"
-          }, {
-            "_id": "a1561b1e1f1dc65111a6beee",
-            "username": "sysu_bar",
-            "nickname": "SYSU Bar",
-            "group_nick": "bar",
-            "avatar": "http://foo.bar/bar.png"
-          }
-        ],
-        "block_level": 0
-      }
-    ],
-    "activities": [
-      {
-        "_id": "a1561b1e1f1dc65111a6b000",
-        // see activity data model
-      }
-    ]
+    "region": 0
   }
   ```
 
-* Response description:
-
-  如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
-
-  contacts，chat_groups和activities都会将信息填入后发送。
 
 ## 修改用户信息
 
@@ -263,8 +216,8 @@ Authorization: abcd.efgh.ijkl
 + Response statuscode
 
   + 200 修改成功
-  + 400 数据不符合规范，没有提供旧密码或者旧密码错误
-  + 401 没有提供token或者token无效
+  + 400 数据不符合规范
+  + 401 没有提供token或者token无效, 没有提供旧密码或者旧密码错误
   + 404 没有此用户
 
 ## 获取联系人信息
@@ -276,13 +229,6 @@ Authorization: abcd.efgh.ijkl
 * URI: `/users/:username/contacts`
 
 * Method: `GET`
-
-* Query:
-
-  | Param            | R/O      | Example | Description               |
-  | ---------------- | -------- | ------- | ------------------------- |
-  | with_contacts    | Optional | 1       | 是否携带联系人，1代表携带，0代表不携带。默认为1 |
-  | with_chat_groups | Optional | 1       | 是否携带群聊，1代表携带，0代表不携带。默认为1  |
 
 * Response statuscode
 
@@ -297,33 +243,13 @@ Authorization: abcd.efgh.ijkl
   {
     "contacts": [
       {
-        "_id": "a1561b1e1f1dc65111a6beee",
-        "username": "sysu_bar",
-        "nickname": "SYSU Bar",
-        "avatar": "http://foo.bar/bar.png",
+        "contact": {
+          "_id": "a1561b1e1f1dc65111a6beee",
+          "username": "sysu_bar",
+          "nickname": "SYSU Bar",
+          "avatar": "http://foo.bar/bar.png"
+        },
         "remark": "bar",
-        "block_level": 0
-      }
-    ],
-    "chat_groups": [
-      {
-        "_id": "a1561b1e1f1dc65111a6bfff",
-        "groupname": "foobar together",
-        "members": [
-          {
-            "_id": "a1561b1e1f1dc65111a6befd",
-            "username": "sysu_foo",
-            "nickname": "SYSU Foo",
-            "group_nick": "foo",
-            "avatar": "http://foo.bar/foo.png"
-          }, {
-            "_id": "a1561b1e1f1dc65111a6beee",
-            "username": "sysu_bar",
-            "nickname": "bar",
-            "group_nick": "bar",
-            "avatar": "http://foo.bar/bar.png"
-          }
-        ],
         "block_level": 0
       }
     ]
@@ -332,9 +258,6 @@ Authorization: abcd.efgh.ijkl
 
 * Response description:
 
-  如果没有with_xxx的query，则返回的json中将会缺少相应的数据项。
-
-  contacts和chat_groups都会将信息填入后发送
 
 ## 修改联系人信息
 ### 说明
@@ -380,6 +303,98 @@ Authorization: abcd.efgh.ijkl
   - 200 删除成功
   - 401 未提供token或token无效
   - 404 没有此用户或没有此联系人
+
+## 获取群聊信息
+
+### 说明
+
+获取群聊信息
+
+### HTTP
+
+- URI: `/users/:username/chat_groups`
+- Method: `GET`
+- Response statuscode
+  - 200 获取成功
+  - 401 未提供token或token无效
+  - 404 没有此用户
+
++ Response example
+
+  ```json
+  {
+    "chat_groups": [
+      {
+        "chat_group": {
+          "_id": "a1561b1e1f1dc65111a6bfff",
+          "groupname": "foobar together",
+          "members": [
+            {
+              "member": {
+                "_id": "a1561b1e1f1dc65111a6befd",
+                "username": "sysu_foo",
+                "nickname": "SYSU Foo",
+                "avatar": "http://foo.bar/foo.png"
+              },
+              "group_nick": "foo"
+            }, {
+              "member": {
+                "_id": "a1561b1e1f1dc65111a6beee",
+                "username": "sysu_bar",
+                "nickname": "bar",
+                "avatar": "http://foo.bar/bar.png"
+              },
+              "group_nick": "bar",
+            }
+          ]
+        },
+        "block_level": 0
+      }
+    ]
+  }
+  ```
+
+## 修改群聊信息
+
+### 说明
+
+修改群聊屏蔽等级
+
+### HTTP
+
+- URI: `/users/:username/chat_groups/:group_id`
+
+- Method: `PUT`
+
+- Body example
+
+  ```json
+  {
+    "block_level": 0
+  }
+  ```
+
+- Response statuscode
+
+  - 200 修改成功
+  - 400 参数错误
+  - 401 未提供token或token无效
+  - 404 没有此用户或群组
+
+## 退出群聊
+
+### 说明
+
+退出指定群聊
+
+### HTTP
+
+- URI: `/users/:username/chat_groups/:goup_id`or`/chat_group/:group_id/members/:member_name`
+- Method: `DELETE`
+- Response statuscode
+  - 200 删除成功
+  - 401 没有提供token或者token无效
+  - 404 没有此群组或没有此成员
 
 ## 获取用户叉圈动态
 ### 说明
@@ -547,8 +562,8 @@ Authorization: abcd.efgh.ijkl
   ```json
   {
     "_id": "a1561b1e1f1dc65111ffffff",
-    "sender_id": "a1561b1e1f1dc65111a6beee",
-    "receiver_id": "a1561b1e1f1dc65111a6befd",
+    "sender": "a1561b1e1f1dc65111a6beee",
+    "receiver": "a1561b1e1f1dc65111a6befd",
     "to_group": false,
     "type": 0,
     "time": 1462890707837,
@@ -595,10 +610,13 @@ Authorization: abcd.efgh.ijkl
     "groupname": "foobar together",
     "members": [
       {
-        "_id": "a1561b1e1f1dc65111a6befd",
-        "username": "sysu_foo",
-        "nickname": "SYSU Foo",
-        "avatar": "http://foo.bar/foo.png"
+        "member": {
+          "_id": "a1561b1e1f1dc65111a6befd",
+          "username": "sysu_foo",
+          "nickname": "SYSU Foo",
+          "avatar": "http://foo.bar/foo.png"
+        },
+        "group_nick": ""
       }
     ]
   }
@@ -631,15 +649,7 @@ Authorization: abcd.efgh.ijkl
   ```json
   {
     "_id": "a1561b1e1f1dc65111a6bfff",
-    "groupname": "foobar together",
-    "members": [
-      {
-        "_id": "a1561b1e1f1dc65111a6befd",
-        "username": "sysu_foo",
-        "nickname": "SYSU Foo",
-        "avatar": "http://foo.bar/foo.png"
-      }
-    ]
+    "groupname": "foobar together"
   }
   ```
 
@@ -694,17 +704,21 @@ Authorization: abcd.efgh.ijkl
   {
     "members": [
       {
-        "_id": "a1561b1e1f1dc65111a6befd",
-        "username": "sysu_foo",
-        "nickname": "SYSU Foo",
-        "group_nick": "foo",
-        "avatar": "http://foo.bar/foo.png"
+        "member": {
+          "_id": "a1561b1e1f1dc65111a6befd",
+          "username": "sysu_foo",
+          "nickname": "SYSU Foo",
+          "avatar": "http://foo.bar/foo.png"
+        },
+        "group_nick": "foo"
       }, {
-        "_id": "a1561b1e1f1dc65111a6beee",
-        "username": "sysu_bar",
-        "nickname": "bar",
+        "member": {
+          "_id": "a1561b1e1f1dc65111a6beee",
+          "username": "sysu_bar",
+          "nickname": "bar",
+          "avatar": "http://foo.bar/bar.png"
+        },
         "group_nick": "bar",
-        "avatar": "http://foo.bar/bar.png"
       }
     ]
   }
@@ -728,7 +742,7 @@ Authorization: abcd.efgh.ijkl
   {
     "members": [
       {
-        "_id": "a1561b1e1f1dc65111a6beee",
+        "user_id": "a1561b1e1f1dc65111a6beee",
         "username": "sysu_bar"
       }
     ]
@@ -773,21 +787,6 @@ Authorization: abcd.efgh.ijkl
   - 401 没有提供token或者token无效
   - 404 没有此群组或没有此成员
 
-## 删除群组成员
-
-### 说明
-
-从群组成员中删除指定成员。只有可以删除自身。
-
-### HTTP
-
-- URI: `/chat_group/:group_id/members/:member_name`
-- Method: `DELETE`
-- Response statuscode
-  - 200 删除成功
-  - 401 没有提供token或者token无效
-  - 404 没有此群组或没有此成员
-
 ## 发送消息给群组
 
 ### 说明
@@ -821,8 +820,8 @@ Authorization: abcd.efgh.ijkl
   ```json
   {
     "_id": "a1561b1e1f1dc65111ffffff",
-    "sender_id": "a1561b1e1f1dc65111a6beee",
-    "receiver_id": "a1561b1e1f1dc65111a6befd",
+    "sender": "a1561b1e1f1dc65111a6beee",
+    "receiver": "a1561b1e1f1dc65111a6befd",
     "to_group": true,
     "type": 0,
     "time": 1462890707837,
