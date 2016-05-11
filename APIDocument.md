@@ -1,5 +1,7 @@
 本文档详细说明了所有API接口的调用。
 
+用**~~横线~~**划掉的API表示暂时**不完成**的项目
+
 # 目录
 * `/auth`
   + [`POST`: 登陆](#登陆)
@@ -12,8 +14,9 @@
       - [`GET`: 获取联系人信息](#获取联系人信息)
       - `/:contact_name`
         * [`PUT`: 修改联系人信息](#修改联系人信息)
-    - `/activities`
-      - [`GET`: 获取叉圈动态](#获取叉圈动态)
+        * [`DELETE`: 删除联系人](#删除联系人)
+    - ~~`/activities`~~
+      - [`GET`: ~~获取用户叉圈动态~~](#获取用户叉圈动态)
     - `/invitaion`
       - [`POST`: 发送邀请](#发送邀请)
       - [`PUT`: 接受邀请](#接受邀请)
@@ -21,23 +24,29 @@
       - [`POST`: 发送消息给用户](#发送消息给用户)
 * `/chat_group`
   + [`POST`: 新建群组](#新建群组)
-  + [`PUT`: 修改群组信息](#修改群组信息)
-  + `/group_id`
+  + `/:group_id`
     + [`GET`: 获取群组信息](#获取群组信息)
+    + [`PUT`: 修改群组信息](#修改群组信息)
     + `/members`
-      + [`GET`: ](#)
-      + [`POST`: ](#)
+      + [`GET`: 获取群组成员](#获取群组成员)
+      + [`POST`: 添加群组成员](#添加群组成员)
       + `/:member_name`
-        + [`PUT`: ](#)
-        + [`DELETE`: ](#)
+        + [`PUT`: 修改群组成员信息](#修改群组成员信息)
+        + [`DELETE`: 删除群组成员](#删除群组成员)
     + `/messages`
-      + [`POST`: ](#)
-* `/activity`
-  * [`GET`: ](#)
-  * [`POST`: ](#)
-  * `/:activity_id`
-    * [`GET`: ](#)
-    * [`DELETE`: ](#)
+      + [`POST`: 发送消息给群组](#发送消息给群组)
+* ~~`/activity`~~
+  * [`GET`: ~~获取叉圈动态~~](#获取叉圈动态)
+  * [`POST`: ~~发布叉圈动态~~](#发布叉圈动态)
+  * ~~`/:activity_id`~~
+    * [`GET`: ~~获取动态详情~~](#获取动态详情)
+    * [`DELETE`: ~~删除动态~~](#删除动态)
+    * ~~`/likes`~~
+      * [`GET`: ~~获取动态点赞列表~~](#获取动态点赞列表)
+      * [`POST`: ~~给动态点赞~~](#给动态点赞)
+    * ~~`/comments`~~
+      * [`GET`: ~~获取动态评论列表~~](#获取动态评论列表)
+      * [`POST`: ~~给动态评论~~](#给动态评论)
 
 
 
@@ -357,7 +366,22 @@ Authorization: abcd.efgh.ijkl
   * 404 没有此用户或没有此联系人
 
 
-## 获取叉圈动态
+## 删除联系人
+
+### 说明
+
+删除某个联系人。同时自己也会从对方联系人列表中删除。
+
+### HTTP
+
++ URI: `/users/:username/contacts/:contact_name`
++ Method: `DELETE`
++ Response statuscode
+  - 200 删除成功
+  - 401 未提供token或token无效
+  - 404 没有此用户或没有此联系人
+
+## 获取用户叉圈动态
 ### 说明
 
 用于获取指定用户的叉圈动态
@@ -506,10 +530,8 @@ Authorization: abcd.efgh.ijkl
 
   ```json
   {
-    "receiver_id": "a1561b1e1f1dc65111a6befd",
-    "togroup": false,
     "type": 0,
-    "plain": "R U OK??"
+    "content": "R U OK??"
   }
   ```
 
@@ -520,11 +542,333 @@ Authorization: abcd.efgh.ijkl
   * 401 没有提供token或token无效，或该用户非好友
   * 404 没有此用户
 
+* Response example
 
-# 群组
+  ```json
+  {
+    "_id": "a1561b1e1f1dc65111ffffff",
+    "sender_id": "a1561b1e1f1dc65111a6beee",
+    "receiver_id": "a1561b1e1f1dc65111a6befd",
+    "to_group": false,
+    "type": 0,
+    "time": 1462890707837,
+    "content": "R U OK??"
+  }
+  ```
+
+* Response description
+
+  返回message的完整信息。
+
+
+## 新建群组
+
+### 说明
+
+新建一个群组。新建的群组只有一个成员。
+
+### HTTP
+
++ URI: `/chat_group`
+
++ Method: `POST`
+
++ Body example:
+
+  ```json
+  {
+    "groupname": "foobar together"
+  }
+  ```
+
++ Response statuscode
+
+  + 201 新建成功
+  + 400 没有提供群组名或者群组名不符合规范
+  + 401 没有提供token或token无效
+
++ Response example
+
+  ``` json
+  {
+    "_id": "a1561b1e1f1dc65111a6bfff",
+    "groupname": "foobar together",
+    "members": [
+      {
+        "_id": "a1561b1e1f1dc65111a6befd",
+        "username": "sysu_foo",
+        "nickname": "SYSU Foo",
+        "avatar": "http://foo.bar/foo.png"
+      }
+    ]
+  }
+  ```
+
++ Response description
+
+  返回的是新建的群组信息。
 
 ## 获取群组信息
 
 ### 说明
 
-获取群组的信息。
+获取指定群组的信息。只有群成员可以访问。
+
+### HTTP
+
++ URI: `/chat_group/:group_id`
+
++ Method: `GET`
+
++ Response statuscode
+
+  + 200 获取成功
+  + 401 没有提供token或者token无效
+  + 404 没有此群组
+
++ Response example
+
+  ```json
+  {
+    "_id": "a1561b1e1f1dc65111a6bfff",
+    "groupname": "foobar together",
+    "members": [
+      {
+        "_id": "a1561b1e1f1dc65111a6befd",
+        "username": "sysu_foo",
+        "nickname": "SYSU Foo",
+        "avatar": "http://foo.bar/foo.png"
+      }
+    ]
+  }
+  ```
+
+## 修改群组信息
+
+### 说明
+
+修改群组名称。
+
+### HTTP
+
+- URI: `/chat_group/:group_id`
+
+- Method: `PUT`
+
+- Body example
+
+  ```json
+  {
+    "groupname": "new group name"
+  }
+  ```
+
+- Response statuscode
+
+  - 200 获取成功
+  - 400 没有提供群组名或者群组名不符合规范
+  - 401 没有提供token或者token无效
+  - 404 没有此群组
+
+## 获取群组成员
+
+### 说明
+
+获取群组成员列表。
+
+### HTTP
+
+- URI: `/chat_group/:group_id/members`
+
+- Method: `GET`
+
+- Response statuscode
+
+  - 200 获取成功
+  - 401 没有提供token或token无效
+  - 404 没有此群组
+
+- Response example
+
+  ```json
+  {
+    "members": [
+      {
+        "_id": "a1561b1e1f1dc65111a6befd",
+        "username": "sysu_foo",
+        "nickname": "SYSU Foo",
+        "group_nick": "foo",
+        "avatar": "http://foo.bar/foo.png"
+      }, {
+        "_id": "a1561b1e1f1dc65111a6beee",
+        "username": "sysu_bar",
+        "nickname": "bar",
+        "group_nick": "bar",
+        "avatar": "http://foo.bar/bar.png"
+      }
+    ]
+  }
+  ```
+
+## 添加群组成员
+
+### 说明
+
+为群组添加成员。只有群成员能访问，只能添加自己的好友。
+
+### HTTP
+
+- URI: `/group_chat/:group_id/members`
+
+- Method: `POST`
+
+- Body example
+
+  ```json
+  {
+    "members": [
+      {
+        "_id": "a1561b1e1f1dc65111a6beee",
+        "username": "sysu_bar"
+      }
+    ]
+  }
+  ```
+
+- Body description
+
+  用户的 `_id`和`username`提供一个即可
+
+- Response statuscode
+
+  - 201 添加成功
+  - 400 提供参数错误，用户不存在等
+  - 401 没有提供token或token无效
+  - 404 没有此群组
+
+## 修改群组成员信息
+
+### 说明
+
+修改群组成员的群昵称。
+
+### HTTP
+
+- URI: `/group_chat/:group_id/members/:member_name`
+
+- Method: `PUT`
+
+- Body example
+
+  ```json
+  {
+    "group_nick": "new group nick name"
+  }
+  ```
+
+- Response statuscode
+
+  - 200 修改成功
+  - 400 没有提供群昵称或者群昵称不符合规范
+  - 401 没有提供token或者token无效
+  - 404 没有此群组或没有此成员
+
+## 删除群组成员
+
+### 说明
+
+从群组成员中删除指定成员。只有可以删除自身。
+
+### HTTP
+
+- URI: `/group_chat/:group_id/members/:member_name`
+- Method: `DELETE`
+- Response statuscode
+  - 200 删除成功
+  - 401 没有提供token或者token无效
+  - 404 没有此群组或没有此成员
+
+## 发送消息给群组
+
+### 说明
+
+发送消息给群组。
+
+### HTTP
+
+- URI: `/group_chat/:group_id/message`
+
+- Method: `POST`
+
+- Body example
+
+  ```json
+  {
+    "type": 0,
+    "content": "R U OK??"
+  }
+  ```
+
+- Response statuscode
+
+  - 201 发送成功
+  - 400 参数错误
+  - 401 没有提供token或token无效，或非该群组成员
+  - 404 没有此群组
+
+- Response example
+
+  ```json
+  {
+    "_id": "a1561b1e1f1dc65111ffffff",
+    "sender_id": "a1561b1e1f1dc65111a6beee",
+    "receiver_id": "a1561b1e1f1dc65111a6befd",
+    "to_group": true,
+    "type": 0,
+    "time": 1462890707837,
+    "content": "R U OK??"
+  }
+  ```
+
+- Response description
+
+  返回message的完整信息
+
+## 获取叉圈动态
+
+### 说明
+
+
+
+### HTTP
+
++ URI: `URI`
+
++ Method: `Method`
+
++ Body example
+
+  ```json
+
+  ```
+
++ Body description
+
+  description
+
++ Response statuscode
+
+  + 200 成功
+
++ Response example
+
+  ```json
+
+  ```
+
++ Response description
+
+  description
+
+
+

@@ -4,7 +4,7 @@
 用来保存用户信息的模型。
 
 ## 结构
-```json
+```
 {
   _id: ObjectId,
   username: String,
@@ -60,7 +60,7 @@
 
 ## 结构
 
-```json
+```
 {
   _id: ObjectId,
   groupname: String,
@@ -83,25 +83,27 @@
 用来保存某条聊天消息的模型。
 
 ## 结构
-```json
+```
 {
   _id: ObjectId,
   sender_id: ObjectId,
   receiver_id: ObjectId,
-  togroup: Bool,
+  to_group: Bool,
   time: Number,
   type: Number,
-  content: String
+  content: String,
+  unread: Number
 }
 ```
 
 + `_id`消息唯一确定id
 + `sender_id`发送者id
 + `receiver_id`接收者id或者接收群id
-+ `togroup`接受者是否是群聊
-+ `time`消息发送时间, 从1970到发送时经过的秒数
++ `to_group`接受者是否是群聊
++ `time`消息发送时间, 从1970年到发送时经过的毫秒数
 + `type`消息类型
 + `content`消息具体内容
++ `unread`未读人数
 
 # Activity
 
@@ -109,7 +111,7 @@
 用来保存叉友圈某条指定动态的模型。
 
 ## 结构
-```json
+```
 {
   _id: ObjectId,
   owner_id: ObjectId,
@@ -144,7 +146,7 @@
 + `content`动态的内容
   + `text`动态的文字内容
   + `images`动态的图片url
-+ `time`动态发送时间，从1970年到发送时经过的秒数
++ `time`动态发送时间，从1970年到发送时经过的毫秒数
 + `likes`点赞列表
   + `_id`点赞用户的id
   + `time`点赞时间
