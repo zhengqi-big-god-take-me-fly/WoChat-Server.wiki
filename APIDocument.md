@@ -515,11 +515,11 @@ Authorization: abcd.efgh.ijkl
 
   ```json
   {
-    "accept": "123.456.789"
+    "invitation": "123.456.789"
   }
   ```
 
-  + `accept`接受的邀请token
+  + `invitation`接受的邀请token
 
 + Response status
 
@@ -537,7 +537,7 @@ Authorization: abcd.efgh.ijkl
 发送后服务器会通过socket推送消息。
 
 ### HTTP
-* URI: `/users/:contact_name/messages`
+* URI: `/users/:contact_name/message`
 
 * Method: `POST`
 
