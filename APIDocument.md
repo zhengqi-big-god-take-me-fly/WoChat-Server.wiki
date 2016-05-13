@@ -4,7 +4,7 @@
 
 # 目录
 * `/auth`
-  + [`POST`: 登陆](#登陆)
+  + [`POST`: 登录](#登录)
 * `/users`
   + [`POST`: 注册](#注册)
   + `/:username`
@@ -507,7 +507,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-+ URI: `/user/:username/invitation`（username是本用户的用户名）
++ URI: `/users/:username/invitation`（username是本用户的用户名）
 
 + Method: `PUT`
 
