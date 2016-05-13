@@ -507,7 +507,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-+ URI: `/user/:username/invitation`（username是本用户的用户名）
++ URI: `/users/:username/invitation`（username是本用户的用户名）
 
 + Method: `PUT`
 
@@ -741,17 +741,10 @@ Authorization: abcd.efgh.ijkl
   ```json
   {
     "members": [
-      {
-        "user_id": "a1561b1e1f1dc65111a6beee",
-        "username": "sysu_bar"
-      }
+      "a1561b1e1f1dc65111a6beee"
     ]
   }
   ```
-
-- Body description
-
-  用户的 `_id`和`username`提供一个即可
 
 - Response statuscode
 
@@ -795,7 +788,7 @@ Authorization: abcd.efgh.ijkl
 
 ### HTTP
 
-- URI: `/chat_group/:group_id/message`
+- URI: `/chat_group/:group_id/messages`
 
 - Method: `POST`
 
