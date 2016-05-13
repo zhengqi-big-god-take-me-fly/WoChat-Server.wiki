@@ -10,6 +10,8 @@
   + `/:username`
     - [`GET`: 获取用户信息](#获取用户信息)
     - [`PUT`: 修改用户信息](#修改用户信息)
+    - `/avatar`
+      - [`POST`: 添加新头像](#添加新头像)
     - `/contacts`
       - [`GET`: 获取联系人信息](#获取联系人信息)
       - `/:contact_name`
@@ -220,7 +222,33 @@ Authorization: abcd.efgh.ijkl
   + 401 没有提供token或者token无效, 没有提供旧密码或者旧密码错误
   + 404 没有此用户
 
+## 添加新头像
+
+### 说明
+
+上传新头像。
+
+### HTTP
+
+- URI: `/users/:username/avatar`
+
+- Method: `POST`
+
+- Body description
+
+  正常的http的使用multipart/form-data表单的图片上传方式。
+
+  图片的表单标记（不是文件名）需要为'avatar'
+
+- Response statuscode
+
+  - 200 成功
+  - 400 不是图片格式或不支持此图片格式
+  - 401 未提供token或token无效
+  - 404 没有此用户
+
 ## 获取联系人信息
+
 ### 说明
 
 获取联系人列表，只有本用户可以调用。
@@ -327,26 +355,7 @@ Authorization: abcd.efgh.ijkl
       {
         "chat_group": {
           "_id": "a1561b1e1f1dc65111a6bfff",
-          "groupname": "foobar together",
-          "members": [
-            {
-              "member": {
-                "_id": "a1561b1e1f1dc65111a6befd",
-                "username": "sysu_foo",
-                "nickname": "SYSU Foo",
-                "avatar": "http://foo.bar/foo.png"
-              },
-              "group_nick": "foo"
-            }, {
-              "member": {
-                "_id": "a1561b1e1f1dc65111a6beee",
-                "username": "sysu_bar",
-                "nickname": "bar",
-                "avatar": "http://foo.bar/bar.png"
-              },
-              "group_nick": "bar",
-            }
-          ]
+          "groupname": "foobar together"
         },
         "block_level": 0
       }
@@ -610,12 +619,7 @@ Authorization: abcd.efgh.ijkl
     "groupname": "foobar together",
     "members": [
       {
-        "member": {
-          "_id": "a1561b1e1f1dc65111a6befd",
-          "username": "sysu_foo",
-          "nickname": "SYSU Foo",
-          "avatar": "http://foo.bar/foo.png"
-        },
+        "member": "a1561b1e1f1dc65111a6befd",
         "group_nick": ""
       }
     ]
