@@ -753,9 +753,10 @@ Authorization: abcd.efgh.ijkl
 - Response statuscode
 
   - 201 添加成功
-  - 400 提供参数错误，用户不存在等
+  - 400 提供参数错误，用户不存在，用户非好友等
   - 401 没有提供token或token无效
   - 404 没有此群组
+  - 409 用户已是群成员
 
 ## 修改群组成员信息
 
@@ -780,7 +781,7 @@ Authorization: abcd.efgh.ijkl
 - Response statuscode
 
   - 200 修改成功
-  - 400 没有提供群昵称或者群昵称不符合规范
+  - 400 群昵称不符合规范
   - 401 没有提供token或者token无效
   - 404 没有此群组或没有此成员
 
